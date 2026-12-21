@@ -1,0 +1,59 @@
+bundle:
+  name: olist-medallion-platform
+
+variables:
+  olist_catalog:
+    description: Unity Catalog containing the olist.olist_data volume
+    default: workspace
+
+targets:
+  dev:
+    default: true
+
+sync:
+  exclude:
+    - .env
+    - .env.*
+    - data/
+    - artifacts/
+    - orchestration/logs/
+    - docs/
+    - .venv/
+
+resources:
+  jobs:
+    olist_pipeline_job:
+      name: Olist_Medallion_Pipeline
+      max_concurrent_runs: 1
+      schedule:
+        quartz_cron_expression: "0 0 2 * * ?"
+        timezone_id: Asia/Ho_Chi_Minh
+        pause_status: PAUSED
+      # Notebook tasks use serverless compute. 00 and 05 run separately.
+      tasks:
+        - task_key: bronze
+          notebook_task:
+            notebook_path: ./databricks/notebooks/01_Olist_Bronze_v2.ipynb
+            base_parameters:
+              input_path: /Volumes/${var.olist_catalog}/olist/olist_data/
+        - task_key: silver
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: ./databricks/notebooks/02_Olist_Silver.ipynb
+            base_parameters:
+              olist_catalog: ${var.olist_catalog}
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ./databricks/notebooks/04_Olist_Gold_v2.ipynb
+            base_parameters:
+              olist_catalog: ${var.olist_catalog}
+        - task_key: mlflow
+          depends_on:
+            - task_key: gold
+          notebook_task:
+            notebook_path: ./databricks/notebooks/03_Olist_MLflow.ipynb
+            base_parameters:
+              olist_catalog: ${var.olist_catalog}

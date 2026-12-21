@@ -1,0 +1,87 @@
+{
+  "scope": "Independent pandas reference; no PostgreSQL or Databricks execution",
+  "sources": {
+    "orders": {
+      "rows": 99441,
+      "sha256": "8df58ef3d2d7e9944010f7beecd9b75367f5588ec6e3c91cec19ae3345ef9ecf"
+    },
+    "order_items": {
+      "rows": 112650,
+      "sha256": "0bc4d068c4fe38cbb01bd90e8746e3c613fe7b4baef75fab7b0e329701c3e279"
+    },
+    "customers": {
+      "rows": 99441,
+      "sha256": "983a422239e1712ded753b3bf9ecf47dc73f144d306029dcfa99e70a226883d2"
+    },
+    "products": {
+      "rows": 32951,
+      "sha256": "3e6569628a17fbc75fd206ee357b59e20364b9afa90f5b6cd5b4d624c58aa9cc"
+    },
+    "sellers": {
+      "rows": 3095,
+      "sha256": "1f643d2b950373b85735e7794b20986f528d7a000432e7c6f9bcbb44d0846a0e"
+    },
+    "order_payments": {
+      "rows": 103886,
+      "sha256": "4f713964f2815dbbaa40b9488268c55aac3627bfce5aa96cf58d1f3616de3cc0"
+    },
+    "order_reviews": {
+      "rows": 99224,
+      "sha256": "012b61c7593e34f51fa614efdf802b9c7056ce6aae5307ddb93236e7cfc797d7"
+    },
+    "geolocation": {
+      "rows": 1000163,
+      "sha256": "b514f6fc991b9566aeba02aa5d67e2c3630f034b60a0e05aa0d082a3b66d88d6"
+    },
+    "category_translation": {
+      "rows": 71,
+      "sha256": "a81f0d1f27b27e7293f761bc79e3ce8f348ee39c4b3ed3e49bde38f478586278"
+    }
+  },
+  "total_source_rows": 1550922,
+  "source_checks": {
+    "orders_null_key": 0,
+    "orders_duplicate_key": 0,
+    "items_null_key": 0,
+    "items_duplicate_key": 0,
+    "customers_null_key": 0,
+    "customers_duplicate_key": 0,
+    "products_null_key": 0,
+    "products_duplicate_key": 0,
+    "sellers_null_key": 0,
+    "sellers_duplicate_key": 0,
+    "payments_null_key": 0,
+    "payments_duplicate_key": 0,
+    "order_customer_orphan": 0,
+    "item_order_orphan": 0,
+    "item_product_orphan": 0,
+    "item_seller_orphan": 0,
+    "payment_order_orphan": 0,
+    "missing_purchase_date": 0,
+    "invalid_item_money": 0,
+    "negative_delivery_days": 0,
+    "fact_row_count_difference": 0,
+    "fact_item_count_difference": 0
+  },
+  "source_anomalies": {
+    "delivered_missing_date": 8,
+    "non_delivered_with_actual_date": 6
+  },
+  "anomaly_limit_per_rule": 99,
+  "source_check_status": "PASS",
+  "reference": {
+    "fact_orders": 99441,
+    "dim_customer": 99441,
+    "dim_date": 774,
+    "orders_delivered": 96478,
+    "evaluable_orders": 96470,
+    "late_orders": 6534,
+    "on_time_orders": 89936,
+    "late_rate_pct": 6.7730900798175595,
+    "timestamp_false_late": 1292,
+    "avg_delivered_days": 12.558217098051975,
+    "delivered_order_value_brl": 15419773.75,
+    "purchase_min": "2016-09-04 21:15:19",
+    "purchase_max": "2018-10-17 17:30:18"
+  }
+}

@@ -1,0 +1,17 @@
+BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SELECT json_object_agg(part, json_build_array(n,sig)) FROM (
+SELECT 'orders' AS part, count(*) AS n, encode(sha256(convert_to(string_agg(h,'' ORDER BY h COLLATE "C"),'UTF8')),'hex') AS sig FROM (SELECT encode(sha256(convert_to(concat_ws('|', coalesce(cast(order_id as text),'~'), coalesce(cast(customer_id as text),'~'), coalesce(cast(order_date_key as text),'~'), coalesce(cast(order_status as text),'~'), coalesce(cast(order_delivered_customer_date as text),'~'), coalesce(cast(order_estimated_delivery_date as text),'~'), coalesce(cast(item_count as text),'~'), coalesce(cast(cast(items_value*100 as bigint) as text),'~'), coalesce(cast(cast(freight_value*100 as bigint) as text),'~'), coalesce(cast(cast(is_late as int) as text),'~'), coalesce(cast(days_overdue as text),'~')),'UTF8')),'hex') AS h FROM gold.fact_orders) t
+UNION ALL
+SELECT 'customers' AS part, count(*) AS n, encode(sha256(convert_to(string_agg(h,'' ORDER BY h COLLATE "C"),'UTF8')),'hex') AS sig FROM (SELECT encode(sha256(convert_to(concat_ws('|', coalesce(cast(customer_id as text),'~'), coalesce(cast(customer_unique_id as text),'~'), coalesce(cast(lower(customer_city) as text),'~'), coalesce(cast(customer_state as text),'~')),'UTF8')),'hex') AS h FROM gold.dim_customer) t
+UNION ALL
+SELECT 'calendar' AS part, count(*) AS n, encode(sha256(convert_to(string_agg(h,'' ORDER BY h COLLATE "C"),'UTF8')),'hex') AS sig FROM (SELECT encode(sha256(convert_to(concat_ws('|', coalesce(cast(date_key as text),'~'), coalesce(cast(full_date as text),'~'), coalesce(cast(year as text),'~'), coalesce(cast(quarter as text),'~'), coalesce(cast(month as text),'~'), coalesce(cast(day_of_week as text),'~'), coalesce(cast(cast(is_weekend as int) as text),'~')),'UTF8')),'hex') AS h FROM gold.dim_date) t
+UNION ALL
+SELECT 'items' AS part, count(*) AS n, encode(sha256(convert_to(string_agg(h,'' ORDER BY h COLLATE "C"),'UTF8')),'hex') AS sig FROM (SELECT encode(sha256(convert_to(concat_ws('|', coalesce(cast(order_id as text),'~'), coalesce(cast(order_item_id as text),'~'), coalesce(cast(product_id as text),'~'), coalesce(cast(seller_id as text),'~'), coalesce(cast(cast(price*100 as bigint) as text),'~'), coalesce(cast(cast(freight_value*100 as bigint) as text),'~')),'UTF8')),'hex') AS h FROM silver.order_items) t
+UNION ALL
+SELECT 'payments' AS part, count(*) AS n, encode(sha256(convert_to(string_agg(h,'' ORDER BY h COLLATE "C"),'UTF8')),'hex') AS sig FROM (SELECT encode(sha256(convert_to(concat_ws('|', coalesce(cast(order_id as text),'~'), coalesce(cast(cast(payment_sequential as int) as text),'~'), coalesce(cast(payment_type as text),'~'), coalesce(cast(cast(payment_installments as int) as text),'~'), coalesce(cast(cast(cast(payment_value as decimal(18,2))*100 as bigint) as text),'~')),'UTF8')),'hex') AS h FROM bronze.order_payments) t
+UNION ALL
+SELECT 'products' AS part, count(*) AS n, encode(sha256(convert_to(string_agg(h,'' ORDER BY h COLLATE "C"),'UTF8')),'hex') AS sig FROM (SELECT encode(sha256(convert_to(concat_ws('|', coalesce(cast(product_id as text),'~')),'UTF8')),'hex') AS h FROM bronze.products) t
+UNION ALL
+SELECT 'sellers' AS part, count(*) AS n, encode(sha256(convert_to(string_agg(h,'' ORDER BY h COLLATE "C"),'UTF8')),'hex') AS sig FROM (SELECT encode(sha256(convert_to(concat_ws('|', coalesce(cast(seller_id as text),'~'), coalesce(cast(seller_state as text),'~')),'UTF8')),'hex') AS h FROM bronze.sellers) t
+) checks;
+COMMIT;
